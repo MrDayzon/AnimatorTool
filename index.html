@@ -1,0 +1,230 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MrDayzon's Animator Tool</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap');
+:root{--bg:#f8fbfd;--soft:#eaf3f8;--ink:#10233f;--muted:#5b6b82;--blue:#1d5fd1;--cy:#14b8d4;--sh:0 14px 36px #10233f17}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+.w{width:min(1100px,100% - 32px);margin:auto}
+header{position:sticky;top:0;z-index:9;background:#f8fbfd8c;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid #10233f1f}
+header .w{display:flex;align-items:center;gap:26px;min-height:76px;flex-wrap:wrap}
+.brand{margin-right:auto;font-size:23px;font-weight:900}
+nav{display:flex;gap:26px;font-weight:800;font-size:15px}nav a{display:inline-block;color:var(--ink);text-decoration:none}nav a:hover{color:var(--cy)}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--blue);color:#fff;border-radius:14px;padding:10px 20px;font:800 15px Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px #10233f26}
+.btn:hover{background:#164eb0;scale:1.04}.btn:active{scale:.96}.btn:disabled{opacity:.4}
+.btn,nav a{transition:translate .2s ease-out,scale .2s,opacity .25s}
+.alt,.alt:hover{background:var(--soft);color:var(--ink);box-shadow:none}.alt[aria-pressed=true]{background:var(--blue);color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:22px;padding:30px 0;align-items:start}
+.card{background:#fff;border-radius:24px;padding:14px;box-shadow:var(--sh);min-width:0}
+h2{font-weight:900;font-size:22px;margin:4px 6px 12px}h3{font-size:14px;margin:14px 6px 6px}
+canvas{display:block;margin:auto;max-width:100%;max-height:60vh;border-radius:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .btn{padding:8px 14px}
+.sw.sw{width:44px;height:36px;border:3px solid #fff;outline:2px solid #10233f22;border-radius:14px;cursor:pointer}.sw[aria-pressed=true]{outline:3px solid var(--blue)}
+select,#q{font:700 15px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:14px;padding:10px 14px}#q{width:100%;margin:10px 0}
+#tabs .btn{flex:1;display:flex;gap:8px;align-items:center;justify-content:center}#tabs img{width:28px;height:28px;image-rendering:pixelated;object-fit:cover;object-position:top}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;height:520px;overflow:auto;align-content:start;padding:4px}
+.tile{aspect-ratio:1;border:0;border-radius:16px;background:var(--soft);cursor:pointer;padding:9px;transition:scale .2s,box-shadow .2s}
+.tile:hover{scale:1.1;box-shadow:var(--sh)}.tile[aria-pressed=true]{outline:3px solid var(--blue);background:#dbe6f5}
+.tile img{width:100%;height:100%;image-rendering:pixelated;object-fit:cover;object-position:top}
+#name,#st{color:var(--muted);font-size:14px;margin:8px 6px}
+#contact{text-align:center;padding:24px;margin-bottom:30px}
+@media(max-width:700px){nav{order:3;width:100%;justify-content:space-between}header{position:static}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><div class="w"><span class="brand">MrDayzon’s Animator Tool</span><nav><a href="#preview">Animation</a><a href="#textures">Textures</a><a href="#contact">Thumbnails</a></nav><a class="btn site">Visit my website</a></div></header>
+<main class="w">
+<section class="card" id="preview"><canvas id="c" width="1080" height="1080"></canvas>
+<p class="row" style="justify-content:center"><button class="btn" id="play">Play animation</button><button class="btn" id="rec">Export MP4</button></p><p id="st"></p>
+<h3>Animation style</h3><div class="row" data-opt="style"></div>
+<h3>Turn direction</h3><div class="row" data-opt="dir"></div>
+<h3>Third object</h3><div class="row" data-opt="third"></div>
+<h3>Pause on each object: <output id="ho">1.2</output> s</h3><input type="range" id="hold" min="0.2" max="5" step="0.1" value="1.2" style="width:100%">
+<h3>Turn duration: <output id="to">1</output> s</h3><input type="range" id="turn" min="0.3" max="3" step="0.1" value="1" style="width:100%">
+<h3>Block motion</h3><div class="row" data-opt="motion"></div>
+<h3>Enchantment glint</h3><div class="row" data-opt="glint"></div>
+<h3>Shadow</h3><div class="row" data-opt="shadow"></div>
+<h3>Background</h3><div class="row" data-opt="bg"></div>
+<h3>Video size</h3><select id="size"><option value="1080x1080">Square 1080×1080</option><option value="1920x1080">Full HD 1920×1080</option><option value="1080x1920">Shorts 1080×1920</option><option value="1080x1350">Portrait 1080×1350</option><option value="1280x720">HD 1280×720</option><option value="720x720">Small square 720×720</option><option value="2560x1440">2K 2560×1440</option><option value="3840x2160">4K 3840×2160</option></select>
+</section>
+<section class="card" id="textures"><h2>Choose textures</h2><div class="row" id="tabs"></div><div class="row" id="kind" style="margin-top:8px"></div><input id="q" placeholder="Search, for example diamond" aria-label="Search textures"><div id="grid"></div><p id="name"></p></section>
+</main>
+<section class="card w" id="contact"><h2>For thumbnails, message me on Discord.</h2><div class="row" style="justify-content:center"><a class="btn discord">Message Me on Discord</a><a class="btn site">Visit my website</a></div></section>
+<script src="assets/data.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const link=(s,u)=>$$(s).forEach(a=>{a.href=u;a.target='_blank';a.rel='noopener'});
+link('.site','https://mrdayzon.github.io/MrDayzon/');link('.discord','https://discord.com/users/1330635018745155636');
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;$$('.btn,.arr,nav a').forEach(b=>{const r=b.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,near=Math.hypot(Math.max(0,Math.abs(dx)-r.width/2),Math.max(0,Math.abs(dy)-r.height/2))<50;b.style.translate=near?`${Math.max(-6,Math.min(6,dx*.15))}px ${Math.max(-6,Math.min(6,dy*.2))}px`:''})});
+
+const cv=$('#c'),g=cv.getContext('2d'),P=.5,BASE=Math.PI*1.25;
+const sel={block:'b:grass_block',o1:'i:diamond_pickaxe',o2:'i:netherite_pickaxe',o3:'b:diamond_block'},opt={style:'Break and swap',dir:'Clockwise',third:'Off',motion:'Spin',glint:'Second',shadow:'On',bg:'#00ff00'};
+let tab='block',kind='b',raf=0,busy=false,ready=false;
+const img={},cache=new Map();
+function frame(k,t){
+  const i=img[k],w=i.width,a=MC.anim[k],n=Math.max(1,i.height/w|0);
+  if(!a||n<2)return 0;
+  const list=a[1]||[...Array(n).keys()],f=list[Math.floor(t*20/a[0])%list.length];
+  return typeof f==='object'?f.index:f;
+}
+function sprite(k,tint,shade,crack,t){
+  const f=frame(k,t),id=[k,f,tint,shade,crack].join();
+  if(cache.has(id))return cache.get(id);
+  const i=img[k],w=i.width,h=Math.min(w,i.height),c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d'),base=()=>x.drawImage(i,0,f*w,w,h,0,0,w,h);
+  base();
+  if(tint){x.globalCompositeOperation='multiply';x.fillStyle=tint;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';base()}
+  x.globalCompositeOperation='source-atop';
+  if(crack>=0){x.globalAlpha=.75;x.drawImage(img['b/destroy_stage_'+crack],0,0,w,h);x.globalAlpha=1}
+  if(shade){x.fillStyle=`rgba(0,0,0,${shade})`;x.fillRect(0,0,w,h)}
+  cache.set(id,c);return c;
+}
+function block(x,name,cx,cy,h,yaw,crack,t){
+  const co=Math.cos(yaw),si=Math.sin(yaw);
+  const view=([a,b,c])=>{const X=a*co+c*si,Z=c*co-a*si;return[X,-b*Math.cos(P)+Z*Math.sin(P),Z*Math.cos(P)+b*Math.sin(P),Z]};
+  MC.blocks[name].map(q=>{const p=q[3].map(view);return{q,p,n:view(q[4]),d:Math.round((p[1][2]+p[2][2])*500)}})
+  .filter(f=>f.n[2]>.01).sort((a,b)=>a.d-b.d).forEach(({q,p,n})=>{
+    const s=sprite(q[0],q[1],q[4][1]>.5?0:Math.round((.45-.3*Math.max(0,n[3]))*20)/20,crack,t),u=s.width/16,[sx,sy,sw,sh]=q[2],[a,b,c]=p.map(v=>[cx+v[0]*h,cy+v[1]*h]);
+    x.save();x.imageSmoothingEnabled=false;x.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);
+    x.drawImage(s,sx*u,sy*u,sw*u,sh*u,0,0,1.004,1.004);x.restore();
+  });
+}
+const pix={};
+function pixels(k,t){
+  const c=sprite(k,0,0,-1,t),id=k+frame(k,t);
+  if(pix[id])return pix[id];
+  const s=c.width,d=c.getContext('2d').getImageData(0,0,s,s).data,a=[];
+  const solid=(x,y)=>x>=0&&x<s&&y>=0&&y<s&&d[(y*s+x)*4+3]>40;
+  for(let y=0;y<s;y++)for(let x=0;x<s;x++)if(solid(x,y)){const i=(y*s+x)*4;a.push({x,y,rgb:[d[i],d[i+1],d[i+2]],l:!solid(x-1,y),r:!solid(x+1,y)})}
+  return pix[id]={s,a};
+}
+function item(x,it,cx,cy,S,ang){
+  const u=S/it.s,co=Math.cos(ang),si=Math.sin(ang),m=it.s/2,d=Math.max(1,it.s/16)/2,X=(a,z)=>cx+((a-m)*co+z*si)*u;
+  const quad=(a,b,y,rgb,k)=>{x.fillStyle=`rgb(${rgb.map(v=>v*k|0)})`;x.fillRect(Math.min(a,b)-.4,cy+(y-m)*u-.4,Math.abs(b-a)+.8,u+.8)};
+  for(const p of si>0?it.a:[...it.a].reverse()){
+    if(si>0?p.l:p.r){const e=si>0?p.x:p.x+1;quad(X(e,-d),X(e,d),p.y,p.rgb,.6)}
+    const z=co>=0?d:-d;quad(X(p.x,z),X(p.x+1,z),p.y,p.rgb,.8+.2*Math.abs(co));
+  }
+}
+const layer=document.createElement('canvas');
+const BREAK=2.8,POP=.35;
+const objs=()=>[sel.o1,sel.o2,...(opt.third==='On'?[sel.o3]:[])];
+const start=()=>opt.style==='Break and swap'?BREAK:0;
+const length=()=>{const n=objs().length;return start()+POP+n*+$('#hold').value+(n-1)*+$('#turn').value};
+let bits=[];
+function makeBits(){
+  const q=MC.blocks[sel.block.slice(2)][0],s=sprite(q[0],q[1],0,-1,0),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data,r=()=>Math.random()-.5;
+  const solid=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>40)solid.push(`rgb(${d[i]},${d[i+1]},${d[i+2]})`);
+  bits=Array.from({length:60},()=>({c:solid[Math.random()*solid.length|0],vx:r()*1.3,vy:-Math.random()*1.1,s:.025+Math.random()*.04,ox:r()*.7,oy:r()*.7}));
+}
+function draw(t){
+  if(!ready)return;
+  const W=cv.width,H=cv.height,M=Math.min(W,H),cx=W/2,cy=H/2,dir=opt.dir==='Clockwise'?-1:1,spin=opt.motion==='Spin';
+  g.imageSmoothingEnabled=false;g.fillStyle=opt.bg;g.fillRect(0,0,W,H);
+  const shadow=(y,w)=>{if(opt.shadow!=='On'||w<1)return;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(cx,y,w,w*.18,0,0,7);g.fill()};
+  if(t<start()){
+    const stage=t<1?-1:Math.min(9,(t-1)/1.8*10|0);
+    shadow(cy+M*.29,M*.23);
+    block(g,sel.block.slice(2),cx+(stage<0?0:Math.sin(t*55)*M*.004),cy,M*.19,BASE+(spin?dir*t*1.8:0),stage,t);
+    return;
+  }
+  const k=t-start(),hold=+$('#hold').value,turn=+$('#turn').value,list=objs();
+  let n=0,time=k-POP-hold,p=0;
+  while(n<list.length-1&&time>=0){
+    if(time<turn){p=time/turn;break}
+    n++;time-=turn+hold;
+  }
+  const flip=(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2)*Math.PI,next=flip>Math.PI/2,i=n+(next?1:0),ang=dir*(next?flip-Math.PI:flip);
+  const pop=Math.min(1,k/POP),grow=.5+.5*(1+2.2*(pop-1)**3+1.2*(pop-1)**2);
+  const style=opt.style,shrink=style==='Pop swap'&&p?Math.abs(Math.cos(flip)):1,S=M*.46*grow*shrink,y=cy+Math.sin(k*3)*M*.008;
+  const[type,name]=[list[i][0],list[i].slice(2)];
+  layer.width=W;layer.height=H;
+  const x=layer.getContext('2d');let sx=1;
+  if(type==='i'){
+    item(x,pixels(MC.items[name],t),cx,y,S,style==='Pop swap'?0:ang);
+  }else{
+    block(x,name,cx,y,S*.4,BASE+(spin?dir*k*.9:0),-1,t);
+    if(style!=='Pop swap')sx=Math.max(.03,Math.abs(Math.cos(flip)));
+  }
+  shadow(cy+M*.3,M*.2*pop*shrink*(.35+.65*Math.abs(Math.cos(ang))));
+  if(opt.glint==='All'||opt.glint===['First','Second','Third'][i]){
+    const pat=x.createPattern(img.glint,'repeat');
+    pat.setTransform(new DOMMatrix().translate(t*220,t*90).rotate(-30).scale(M*.46/img.glint.width*1.5));
+    x.globalCompositeOperation='source-atop';x.globalAlpha=.55;x.fillStyle=pat;x.fillRect(0,0,W,H);
+  }
+  g.drawImage(layer,cx-cx*sx,0,W*sx,H);
+  if(start()&&k<.9)for(const b of bits){const s=b.s*M*(1-k/.9);g.fillStyle=b.c;g.fillRect(cx+(b.ox*.38+b.vx*k)*M,cy+(b.oy*.38+b.vy*k+1.4*k*k)*M,s,s)}
+}
+function refresh(){
+  if(busy||!ready)return false;
+  cancelAnimationFrame(raf);makeBits();draw(start()?0:POP);return true;
+}
+function run(done){
+  cancelAnimationFrame(raf);let t0;const end=length();
+  const step=now=>{t0??=now;const t=(now-t0)/1000;draw(Math.min(t,end));if(t<end)raf=requestAnimationFrame(step);else done?.()};
+  raf=requestAnimationFrame(step);
+}
+$('#play').onclick=()=>{if(refresh())run()};
+$('#rec').onclick=async()=>{
+  if(!refresh())return;
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),ext=type.includes('mp4')?'mp4':'webm',parts=[];
+  const rec=new MediaRecorder(cv.captureStream(60),{mimeType:type,videoBitsPerSecond:cv.width>1920?35e6:12e6});
+  const lock=v=>{busy=v;$$('#play,#rec,#size,#hold,#turn,[data-opt] button,.tile').forEach(e=>e.disabled=v)};
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='break_swap.'+ext;a.click();lock(false);
+    $('#st').textContent=ext==='mp4'?'Saved break_swap.mp4 to your downloads.':'This browser cannot record MP4, so a WebM was saved. Use an up-to-date Chrome for MP4.';
+  };
+  lock(true);$('#st').textContent=`Recording ${length().toFixed(1)} seconds. Keep this tab open.`;rec.start();run(()=>rec.stop());
+};
+$('#size').onchange=e=>{[cv.width,cv.height]=e.target.value.split('x').map(Number);refresh()};
+
+const choices={style:['Break and swap','Turn swap','Pop swap'],dir:['Clockwise','Counter-clockwise'],third:['Off','On'],motion:['Spin','Still'],glint:['None','First','Second','Third','All'],shadow:['On','Off'],bg:['#00ff00','#0000ff','#ff00ff','#000000','#ffffff','#eaf3f8']};
+const press=(box,on)=>[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===on));
+const button=(parent,cls,label,click)=>{const b=document.createElement('button');b.className=cls;b.title=label;b.onclick=()=>click(b);parent.append(b);return b};
+for(const box of $$('[data-opt]')){
+  const key=box.dataset.opt;
+  for(const v of choices[key]){
+    const b=button(box,key==='bg'?'sw':'btn alt',v,b=>{opt[key]=v;press(box,b);if(key==='style'||key==='third')tabsUI();refresh()});
+    if(key==='bg'){b.style.background=v;b.setAttribute('aria-label','Background '+v)}else b.textContent=v;
+    b.setAttribute('aria-pressed',opt[key]===v);
+  }
+}
+for(const[id,out]of[['#hold','#ho'],['#turn','#to']])$(id).oninput=e=>{$(out).value=e.target.value;refresh()};
+const nice=n=>n.replace(/_/g,' '),icons={};
+function icon(v){
+  if(!icons[v]){
+    const n=v.slice(2);
+    if(v[0]==='i')icons[v]=sprite(MC.items[n],0,0,-1,0).toDataURL();
+    else{const c=document.createElement('canvas');c.width=c.height=96;block(c.getContext('2d'),n,48,48,32,BASE,-1,0);icons[v]=c.toDataURL()}
+  }
+  return icons[v];
+}
+const tabs={block:'Block to break',o1:'First',o2:'Second',o3:'Third'};
+function tabsUI(){
+  if(tab==='block'&&!start())tab='o1';
+  if(tab==='o3'&&opt.third==='Off')tab='o2';
+  for(const b of $('#tabs').children){
+    const k=b.dataset.k;b.hidden=(k==='block'&&!start())||(k==='o3'&&opt.third==='Off');
+    b.style.display=b.hidden?'none':'';b.querySelector('img').src=icon(sel[k]);b.setAttribute('aria-pressed',k===tab);
+  }
+  $('#kind').style.display=tab==='block'?'none':'';
+  kind=sel[tab][0];press($('#kind'),$('#kind').children[kind==='b'?0:1]);grid();
+}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.firstChild.src=icon(e.target.dataset.v);seen.unobserve(e.target)}}),{root:$('#grid'),rootMargin:'200px'});
+function grid(){
+  const q=$('#q').value.trim().toLowerCase().replace(/ /g,'_'),box=$('#grid'),k=tab==='block'?'b':kind;box.replaceChildren();seen.disconnect();
+  for(const n of Object.keys(k==='b'?MC.blocks:MC.items).sort().filter(n=>n.includes(q))){
+    const v=k+':'+n,b=button(box,'tile',nice(n),()=>{sel[tab]=v;tabsUI();refresh()});
+    b.dataset.v=v;b.setAttribute('aria-label',nice(n));b.setAttribute('aria-pressed',sel[tab]===v);b.disabled=busy;
+    b.append(new Image());b.firstChild.alt='';seen.observe(b);
+  }
+  $('#name').textContent=box.children.length?'Selected: '+nice(sel[tab].slice(2)):'Nothing found. Try another word.';
+}
+async function boot(){
+  $('#st').textContent='Loading textures…';
+  await Promise.all(Object.entries(MC.tex).map(([k,v])=>{const i=img[k]=new Image();i.src=v;return i.decode()}));
+  ready=true;$('#st').textContent='';
+  for(const k in tabs){const b=button($('#tabs'),'btn alt',tabs[k],()=>{tab=k;tabsUI()});b.dataset.k=k;b.append(new Image(),tabs[k])}
+  for(const[k,l]of[['b','Blocks'],['i','Items']]){button($('#kind'),'btn alt',l,b=>{kind=k;press($('#kind'),b);grid()}).textContent=l}
+  $('#q').oninput=grid;tabsUI();refresh();
+}
+if(window.MC)boot();else{$('#st').textContent='Data not found. Keep the assets folder next to index.html (unzip the download first).';$('#play').disabled=$('#rec').disabled=true}
+</script></body></html>
